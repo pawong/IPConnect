@@ -3,16 +3,18 @@
 //  IP Connect
 //
 //  Created by Paul Wong on 3/26/18.
-//  Copyright © 2018 Mazookie, LLC. All rights reserved.
+//  Copyright © 2018-2027 Mazookie, LLC. All rights reserved.
 //
 
 import Cocoa
 import MapKit
 import CoreLocation
+import UserNotifications
 
 
 @NSApplicationMain
-class AppDelegate: NSObject, NSApplicationDelegate, CLLocationManagerDelegate {
+@MainActor
+class AppDelegate: NSObject, NSApplicationDelegate, @preconcurrency CLLocationManagerDelegate {
 
     let statusItem = NSStatusBar.system.statusItem(withLength:NSStatusItem.variableLength)
     let timeInterval: Double = 60
@@ -25,7 +27,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, CLLocationManagerDelegate {
 
     var network = Network()
     var reachability: Reachability?
-    var notification: NSUserNotification?
+
+    /// Reusing one identifier makes each new status notification replace the previous one.
+    let connectionNotificationID = "connection-status"
     
     var mapImage: NSImage? = nil
     var latitude: CLLocationDegrees? = nil
@@ -41,15 +45,19 @@ class AppDelegate: NSObject, NSApplicationDelegate, CLLocationManagerDelegate {
         // load settings
         settings = Settings()
         processCommandLine()
-        
+
+        if settings.settings.useNotifications {
+            requestNotificationAuthorization()
+        }
+
         if settings.settings.showLocation == true {
             // get location
             determineMyCurrentLocation()
             setMapImage()
         }
 
-        // get ip as fast as you can
-        network.getPublicIPWait()
+        // get ip as fast as you can, without blocking launch
+        network.getPublicIPNoWait()
 
         statusItem.button?.image = settings.settings.useColorIcons
             ? NSImage(named:"StatusBarGray") : NSImage(named:"StatusBarChecking")
@@ -155,19 +163,28 @@ class AppDelegate: NSObject, NSApplicationDelegate, CLLocationManagerDelegate {
     @objc func reachabilityChanged(_ note: Notification) {
         print("Reachability changed, \(reachability!.connection)...")
         reachability = (note.object as! Reachability)
-        network.getPublicIPWait()
-        if settings.settings.useNotifications {
-            notify()
+        // Wait for the new public IP before notifying so the message reflects the current state.
+        Task {
+            await network.refreshPublicIP()
+            if settings.settings.useNotifications {
+                notify()
+            }
+            update(false)
         }
-        update(false)
+    }
+
+    /// Asks the user for permission to show alerts and play sounds. The system only prompts once.
+    func requestNotificationAuthorization() {
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { granted, error in
+            if let error {
+                print("Notification authorization failed: \(error.localizedDescription)")
+            } else if !granted {
+                print("Notification authorization was not granted.")
+            }
+        }
     }
 
     func notify() {
-
-        if notification != nil {
-            NSUserNotificationCenter.default.removeDeliveredNotification(notification!)
-        }
-
         var info: String
 
         if reachability?.connection == Reachability.Connection.none {
@@ -178,11 +195,17 @@ class AppDelegate: NSObject, NSApplicationDelegate, CLLocationManagerDelegate {
             info = "System internet connection is now working."
         }
 
-        notification = NSUserNotification()
-        notification?.informativeText = info
-        notification?.soundName = NSUserNotificationDefaultSoundName
-        let center = NSUserNotificationCenter.default
-        center.deliver(notification!)
+        let content = UNMutableNotificationContent()
+        content.body = info
+        content.sound = .default
+
+        // Same identifier as the previous notification, so it replaces rather than stacks.
+        let request = UNNotificationRequest(identifier: connectionNotificationID, content: content, trigger: nil)
+        UNUserNotificationCenter.current().add(request) { error in
+            if let error {
+                print("Unable to deliver notification: \(error.localizedDescription)")
+            }
+        }
     }
 
     func update(_ force: Bool) {
@@ -192,7 +215,12 @@ class AppDelegate: NSObject, NSApplicationDelegate, CLLocationManagerDelegate {
             if settings.settings.showLocation == true {
                 locationManager.startUpdatingLocation()
             }
-            network.getPublicIPWait()
+            // Fetch the IP asynchronously, then refresh the status item and menu.
+            Task {
+                await network.refreshPublicIP()
+                updateStatusDisplay()
+            }
+            return
         } else {
             network.getPublicIPNoWait()
             if settings.settings.showLocation == true && mapImage == nil {
@@ -202,7 +230,12 @@ class AppDelegate: NSObject, NSApplicationDelegate, CLLocationManagerDelegate {
                 network.setHasIpChanged(false)
             }
         }
-        
+
+        updateStatusDisplay()
+    }
+
+    /// Updates the status bar icon, title, and menu from the current network state.
+    func updateStatusDisplay() {
         if reachability?.connection == Reachability.Connection.none {
             statusItem.button?.image = settings.settings.useColorIcons ?
                 NSImage(named:"StatusBarRed") : NSImage(named:"StatusBarNotConnected")
@@ -409,7 +442,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, CLLocationManagerDelegate {
     }
 
     @objc func openNetworkPreferences(_ sender: Any?) {
-        NSWorkspace.shared.openFile("/System/Library/PreferencePanes/Network.prefPane")
+        // Opens the Network pane in System Settings (the old .prefPane no longer exists).
+        if let url = URL(string: "x-apple.systempreferences:com.apple.Network-Settings.extension") {
+            NSWorkspace.shared.open(url)
+        }
     }
 
     func matches(for regex: String, in text: String) -> [String] {
@@ -473,6 +509,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, CLLocationManagerDelegate {
     @objc func useNotifications(_ sender: Any?) {
         settings.settings.useNotifications = !settings.settings.useNotifications
         settings.archive()
+        if settings.settings.useNotifications {
+            requestNotificationAuthorization()
+        }
         update(true)
     }
 

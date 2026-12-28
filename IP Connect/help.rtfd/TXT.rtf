@@ -16,8 +16,8 @@
 \pard\tx560\tx1120\tx1680\tx2240\tx2800\tx3360\tx3920\tx4480\tx5040\tx5600\tx6160\tx6720\pardirnatural\partightenfactor0
 
 \f0\b0\fs24 \cf0 \
-IP Connect allows you to monitor you internet connectivity with a menubar icon.\
-Selecting IP from menu will copy it to the buffer.\
+IP Connect lets you monitor your internet connectivity from a menu bar icon.\
+Choosing an IP address in the menu copies it to the clipboard.\
 \
 \
 {{\NeXTGraphic IPConnect_menu.png \width10000 \height17000 \appleattachmentpadding0 \appleembedtype0 \appleaqc
@@ -26,7 +26,7 @@ Selecting IP from menu will copy it to the buffer.\
 \
 \pard\tx560\tx1120\tx1680\tx2240\tx2800\tx3360\tx3920\tx4480\tx5040\tx5600\tx6160\tx6720\pardirnatural\partightenfactor0
 
-\f1\b\fs28 \cf0 MenuBar Icons
+\f1\b\fs28 \cf0 Menu Bar Icons
 \fs24 \
 \pard\tx560\tx1120\tx1680\tx2240\tx2800\tx3360\tx3920\tx4480\tx5040\tx5600\tx6160\tx6720\pardirnatural\partightenfactor0
 
@@ -71,7 +71,7 @@ Selecting IP from menu will copy it to the buffer.\
 }¬}\pard\intbl\itap1\tx560\tx1120\tx1680\tx2240\tx2800\tx3360\tx3920\tx4480\tx5040\tx5600\tx6160\tx6720\pardirnatural\qc\partightenfactor0
 \cf0 \cell 
 \pard\intbl\itap1\tx560\tx1120\tx1680\tx2240\tx2800\tx3360\tx3920\tx4480\tx5040\tx5600\tx6160\tx6720\pardirnatural\partightenfactor0
-\cf0 The system is not connected to the network and no internet is available.\cell \row
+\cf0 The Mac is not connected to a network, so no internet connection is available.\cell \row
 
 \itap1\trowd \taflags1 \trgaph108\trleft-108 \trbrdrl\brdrnil \trbrdrr\brdrnil 
 \clvertalc \clshdrawnil \clwWidth700\clftsWidth3 \clbrdrt\brdrs\brdrw20\brdrcf2 \clbrdrl\brdrs\brdrw20\brdrcf2 \clbrdrb\brdrs\brdrw20\brdrcf2 \clbrdrr\brdrs\brdrw20\brdrcf2 \clpadl100 \clpadr100 \gaph\cellx2880
@@ -86,7 +86,7 @@ Selecting IP from menu will copy it to the buffer.\
 }¬}\pard\intbl\itap1\tx560\tx1120\tx1680\tx2240\tx2800\tx3360\tx3920\tx4480\tx5040\tx5600\tx6160\tx6720\pardirnatural\qc\partightenfactor0
 \cf0 \cell 
 \pard\intbl\itap1\tx560\tx1120\tx1680\tx2240\tx2800\tx3360\tx3920\tx4480\tx5040\tx5600\tx6160\tx6720\pardirnatural\partightenfactor0
-\cf0 The system is connected to the network but no internet is available.\cell \row
+\cf0 The Mac is connected to a network, but no internet connection is available.\cell \row
 
 \itap1\trowd \taflags1 \trgaph108\trleft-108 \trbrdrl\brdrnil \trbrdrt\brdrnil \trbrdrr\brdrnil 
 \clvertalc \clshdrawnil \clwWidth700\clftsWidth3 \clbrdrt\brdrs\brdrw20\brdrcf2 \clbrdrl\brdrs\brdrw20\brdrcf2 \clbrdrb\brdrs\brdrw20\brdrcf2 \clbrdrr\brdrs\brdrw20\brdrcf2 \clpadl100 \clpadr100 \gaph\cellx2880
@@ -101,7 +101,7 @@ Selecting IP from menu will copy it to the buffer.\
 }¬}\pard\intbl\itap1\tx560\tx1120\tx1680\tx2240\tx2800\tx3360\tx3920\tx4480\tx5040\tx5600\tx6160\tx6720\pardirnatural\qc\partightenfactor0
 \cf0 \cell 
 \pard\intbl\itap1\tx560\tx1120\tx1680\tx2240\tx2800\tx3360\tx3920\tx4480\tx5040\tx5600\tx6160\tx6720\pardirnatural\partightenfactor0
-\cf0 The system is connected.\cell \lastrow\row
+\cf0 The Mac is connected to the internet.\cell \lastrow\row
 \pard\tx560\tx1120\tx1680\tx2240\tx2800\tx3360\tx3920\tx4480\tx5040\tx5600\tx6160\tx6720\pardirnatural\partightenfactor0
 \cf0 \
 \
@@ -111,16 +111,16 @@ Selecting IP from menu will copy it to the buffer.\
 \f0\b0\fs24 \
 \
 
-\f1\b Show external IP
-\f0\b0  - Shows the external IP address on the menubar, or N/A when unavailable.\
+\f1\b Show External IP
+\f0\b0  - Shows the external IP address in the menu bar, or N/A when it is unavailable.\
 \
 
 \f1\b Use color icons 
-\f0\b0 - Uses color icons on the menubar, else use black and white icons (shown above).\
+\f0\b0 - Uses color icons in the menu bar; otherwise uses black-and-white icons (both shown above).\
 \
 
 \f1\b Use notifications
-\f0\b0  - Use the system notifications when connectivity changes.\
+\f0\b0  - Shows a system notification when connectivity changes. The first time you turn this on, macOS asks for permission to show notifications. You can change this later in System Settings > Notifications.\
 \
 \pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
 \cf0 {{\NeXTGraphic nofity.png \width6720 \height1440 \appleattachmentpadding0 \appleembedtype0 \appleaqc
@@ -137,15 +137,34 @@ Selecting IP from menu will copy it to the buffer.\
 \
 
 \fs24 Show
-\f0\b0  - Shows the history of external IPs used.\
+\f0\b0  - Shows the history of external IP addresses.\
 \
 
 \f1\b Clear
 \f0\b0  - Clears the history file.
+\
+\
+\
+\f1\b\fs28 Commands\
+\
+\fs24 Refresh
+\f0\b0  - Checks the network connection and external IP address right away. IP Connect also checks automatically every minute.
+\
+\
+\f1\b Open Network Preferences...
+\f0\b0  - Opens the Network section of System Settings.
+\
+\
+\f1\b About...
+\f0\b0  - Shows the version, acknowledgments, and this help.
+\
+\
+\f1\b Quit
+\f0\b0  - Quits IP Connect and removes its icon from the menu bar.
 \f3\fs18 \
 \pard\tx560\tx1120\tx1680\tx2240\tx2800\tx3360\tx3920\tx4480\tx5040\tx5600\tx6160\tx6720\ri707\pardirnatural\partightenfactor0
 \cf0 \
 \
-Copyright \'a9 2018 Mazookie, LLC, released under the MIT License.\
+Copyright \'a9 2018-2027 Mazookie, LLC, released under the MIT License.\
 \cf3 \
 }

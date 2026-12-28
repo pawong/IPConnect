@@ -3,7 +3,7 @@
 //  IP Connect
 //
 //  Created by Paul Wong on 3/26/18.
-//  Copyright © 2018 Mazookie, LLC. All rights reserved.
+//  Copyright © 2018-2027 Mazookie, LLC. All rights reserved.
 //
 
 import Foundation
@@ -11,6 +11,7 @@ import Cocoa
 import SystemConfiguration
 
 
+@MainActor
 class Network {
 
     var externalIP: String = "N/A"
@@ -34,7 +35,9 @@ class Network {
     func parseIP(_ message:String) -> String {
         var newIP: String = ""
         do {
-            let pattern = #"\b(?:[0-9]{1,3}\.){3}[0-9]{1,3}\b"#
+            // Each octet must be 0-255 with no leading zeros, so values like 999.1.2.3 are rejected.
+            let octet = #"(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])"#
+            let pattern = #"\b(?:"# + octet + #"\.){3}"# + octet + #"\b"#
             let regex = try NSRegularExpression(pattern: pattern, options: [])
             let results = regex.firstMatch(in: message, options: [], range: NSRange(message.startIndex..<message.endIndex, in: message))
 
@@ -59,33 +62,24 @@ class Network {
         }
     }
     
-    func getPublicIPWait() {
-        let url = URL(string: "https://api.ipify.org/")
+    /// Fetches the public IP address asynchronously so the main thread is never blocked.
+    func refreshPublicIP() async {
+        guard let url = URL(string: "https://api.ipify.org/") else { return }
         do {
-            let message = try String(contentsOf: url!, encoding: String.Encoding.utf8)
-            updatePublicIP(message)
+            let (data, _) = try await URLSession.shared.data(from: url)
+            updatePublicIP(String(decoding: data, as: UTF8.self))
         } catch {
-            print("Unable to get external IP from getPublicIPWait.")
+            print("Unable to get external IP: \(error.localizedDescription)")
             externalIP = "N/A"
             priorIP = externalIP
         }
     }
 
+    /// Starts a public IP refresh without waiting for the result.
     func getPublicIPNoWait() {
-        guard let downloadURL = URL(string: "https://api.ipify.org/") else { return }
-
-        URLSession.shared.dataTask(with: downloadURL) { data, urlResponse, error in
-
-            guard let data = data, error == nil, urlResponse != nil else {
-                print("Unable to get external IP from getPublicIPNoWait.")
-                self.externalIP = "N/A"
-                self.priorIP = self.externalIP
-                return
-            }
-
-            let message = String(data: data, encoding: .utf8)!
-            self.updatePublicIP(message)
-        }.resume()
+        Task {
+            await refreshPublicIP()
+        }
     }
 
     func getInterfaceType(_ find_name:String) -> String {

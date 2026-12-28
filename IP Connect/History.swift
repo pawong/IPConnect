@@ -3,7 +3,7 @@
 //  IP Connect
 //
 //  Created by Paul Wong on 7/18/18.
-//  Copyright © 2018 Paul Wong. All rights reserved.
+//  Copyright © 2018-2027 Paul Wong. All rights reserved.
 //
 
 import Foundation

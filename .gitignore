@@ -1,12 +1,22 @@
-# Xcode
-#
-# gitignore contributors: remember to update Global/Xcode.gitignore, Objective-C.gitignore & Swift.gitignore
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
 
-## Build generated
+# Xcode build output
 build/
-DerivedData
+DerivedData/
+*.hmap
 
-## Various settings
+# Xcode user-specific settings
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+*.xccheckout
+*.moved-aside
 *.pbxuser
 !default.pbxuser
 *.mode1v3
@@ -15,10 +25,33 @@ DerivedData
 !default.mode2v3
 *.perspectivev3
 !default.perspectivev3
-xcuserdata
 
-## Other
-*.xccheckout
-*.moved-aside
-*.xcuserstate
+# Archives, exports, and debug symbols
+*.xcarchive
+*.ipa
+*.dSYM
+*.dSYM.zip
+*.pkg
+*.dmg
 
+# Test and profiling results
+*.xcresult
+*.trace
+*.gcno
+*.gcda
+
+# Swift Package Manager (keep Package.resolved committed)
+.build/
+.swiftpm/
+Packages/
+
+# Playgrounds
+timeline.xctimeline
+playground.xcworkspace
+
+# Editors and local tool settings
+.vscode/
+.idea/
+*.swp
+*~
+.claude/settings.local.json

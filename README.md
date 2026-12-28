@@ -45,7 +45,7 @@ You can enable `Location Services` via the commandline to map your current locat
 
 ## Thanks for looking! If you like what you see <a href="https://www.buymeacoffee.com/pwong"><img src="https://cdn.buymeacoffee.com/buttons/default-orange.png" alt="Buy Me A Coffee" height="37"></a>
 
-**IP Connect** © 2022, Mazookie, LLC. Released under the [MIT License](LICENSE).
+**IP Connect** © 2022-2027, Mazookie, LLC. Released under the [MIT License](LICENSE).
 
 [tweet]: https://twitter.com/intent/tweet?
 [issue tracker]: https://github.com/pawong/IPConnect/issues/new

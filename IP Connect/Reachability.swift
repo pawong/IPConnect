@@ -3,38 +3,19 @@
 //  IP Connect
 //
 //  Created by Paul Wong on 4/2/18.
-//  Copyright © 2018 Mazookie, LLC. All rights reserved.
+//  Copyright © 2018-2027 Mazookie, LLC. All rights reserved.
 //
 
-import SystemConfiguration
 import Foundation
-
-public enum ReachabilityError: Error {
-    case FailedToCreateWithAddress(sockaddr_in)
-    case FailedToCreateWithHostname(String)
-    case UnableToSetCallback
-    case UnableToSetDispatchQueue
-}
-
-//@available(*, unavailable, renamed: "Notification.Name.reachabilityChanged")
-public let ReachabilityChangedNotification = NSNotification.Name("ReachabilityChangedNotification")
+import Network
 
 extension Notification.Name {
     public static let reachabilityChanged = Notification.Name("reachabilityChanged")
 }
 
-func callback(reachability:SCNetworkReachability, flags: SCNetworkReachabilityFlags, info: UnsafeMutableRawPointer?) {
-
-    guard let info = info else { return }
-
-    let reachability = Unmanaged<Reachability>.fromOpaque(info).takeUnretainedValue()
-    reachability.reachabilityChanged()
-}
-
+/// Monitors network connectivity using `NWPathMonitor` and posts `.reachabilityChanged`
+/// on the main queue whenever the connection type changes.
 public class Reachability {
-
-    public typealias NetworkReachable = (Reachability) -> ()
-    public typealias NetworkUnreachable = (Reachability) -> ()
 
     public enum Connection: CustomStringConvertible {
         case none, wifi, cellular
@@ -48,201 +29,76 @@ public class Reachability {
         }
     }
 
-    public var whenReachable: NetworkReachable?
-    public var whenUnreachable: NetworkUnreachable?
+    /// Set to `false` to report `.none` when the only route is cellular (default `true`).
+    public var allowsCellularConnection: Bool = true
 
-    /// Set to `false` to force Reachability.connection to .none when on cellular connection (default value `true`)
-    public var allowsCellularConnection: Bool
-
-    // The notification center on which "reachability changed" events are being posted
+    /// The notification center on which "reachability changed" events are posted.
     public var notificationCenter: NotificationCenter = NotificationCenter.default
 
-    public var connection: Connection {
+    /// The most recent connection state. Updated on the main queue.
+    public private(set) var connection: Connection = .none
 
-        guard isReachableFlagSet else { return .none }
+    private var monitor: NWPathMonitor?
+    private var hasReceivedInitialPath = false
+    private let monitorQueue = DispatchQueue(label: "mazookie.reachability")
 
-        // If we're reachable, but not on an iOS device (i.e. simulator), we must be on WiFi
-        guard isRunningOnDevice else { return .wifi }
+    public init() {}
 
-        var connection = Connection.none
-
-        if !isConnectionRequiredFlagSet {
-            connection = .wifi
-        }
-
-        if isConnectionOnTrafficOrDemandFlagSet {
-            if !isInterventionRequiredFlagSet {
-                connection = .wifi
-            }
-        }
-
-        if isOnWWANFlagSet {
-            if !allowsCellularConnection {
-                connection = .none
-            } else {
-                connection = .cellular
-            }
-        }
-
-        return connection
-    }
-
-    fileprivate var previousFlags: SCNetworkReachabilityFlags?
-
-    fileprivate var isRunningOnDevice: Bool = {
-        // was pound if (arch(i386) || arch(x86_64)) && os(iOS)
-        #if targetEnvironment(simulator)
-        return false
-        #else
-        return true
-        #endif
-    }()
-
-    fileprivate var notifierRunning = false
-    fileprivate let reachabilityRef: SCNetworkReachability
-
-    fileprivate let reachabilitySerialQueue = DispatchQueue(label: "mazookie.reachability")
-
-    required public init(reachabilityRef: SCNetworkReachability) {
-        allowsCellularConnection = true
-        self.reachabilityRef = reachabilityRef
-    }
-
+    /// Kept for source compatibility. `NWPathMonitor` watches the system's overall
+    /// network path rather than a specific host, so the hostname is not used.
     public convenience init?(hostname: String) {
-
-        guard let ref = SCNetworkReachabilityCreateWithName(nil, hostname) else { return nil }
-
-        self.init(reachabilityRef: ref)
-    }
-
-    public convenience init?() {
-
-        var zeroAddress = sockaddr()
-        zeroAddress.sa_len = UInt8(MemoryLayout<sockaddr>.size)
-        zeroAddress.sa_family = sa_family_t(AF_INET)
-
-        guard let ref = SCNetworkReachabilityCreateWithAddress(nil, &zeroAddress) else { return nil }
-
-        self.init(reachabilityRef: ref)
+        self.init()
     }
 
     deinit {
-        stopNotifier()
+        monitor?.cancel()
     }
 }
 
 public extension Reachability {
 
-    // MARK: - *** Notifier methods ***
+    // MARK: - Notifier methods
+
     func startNotifier() throws {
+        guard monitor == nil else { return }
 
-        guard !notifierRunning else { return }
-
-        var context = SCNetworkReachabilityContext(version: 0, info: nil, retain: nil, release: nil, copyDescription: nil)
-        context.info = UnsafeMutableRawPointer(Unmanaged<Reachability>.passUnretained(self).toOpaque())
-        if !SCNetworkReachabilitySetCallback(reachabilityRef, callback, &context) {
-            stopNotifier()
-            throw ReachabilityError.UnableToSetCallback
+        // A cancelled NWPathMonitor can't be restarted, so create a new one each time.
+        let monitor = NWPathMonitor()
+        monitor.pathUpdateHandler = { [weak self] path in
+            DispatchQueue.main.async {
+                self?.update(with: path)
+            }
         }
-
-        if !SCNetworkReachabilitySetDispatchQueue(reachabilityRef, reachabilitySerialQueue) {
-            stopNotifier()
-            throw ReachabilityError.UnableToSetDispatchQueue
-        }
-
-        // Perform an initial check
-        reachabilitySerialQueue.async {
-            self.reachabilityChanged()
-        }
-
-        notifierRunning = true
+        monitor.start(queue: monitorQueue)
+        self.monitor = monitor
     }
 
     func stopNotifier() {
-        defer { notifierRunning = false }
-
-        SCNetworkReachabilitySetCallback(reachabilityRef, nil, nil)
-        SCNetworkReachabilitySetDispatchQueue(reachabilityRef, nil)
-    }
-
-    var description: String {
-
-        let W = isRunningOnDevice ? (isOnWWANFlagSet ? "W" : "-") : "X"
-        let R = isReachableFlagSet ? "R" : "-"
-        let c = isConnectionRequiredFlagSet ? "c" : "-"
-        let t = isTransientConnectionFlagSet ? "t" : "-"
-        let i = isInterventionRequiredFlagSet ? "i" : "-"
-        let C = isConnectionOnTrafficFlagSet ? "C" : "-"
-        let D = isConnectionOnDemandFlagSet ? "D" : "-"
-        let l = isLocalAddressFlagSet ? "l" : "-"
-        let d = isDirectFlagSet ? "d" : "-"
-
-        return "\(W)\(R) \(c)\(t)\(i)\(C)\(D)\(l)\(d)"
+        monitor?.cancel()
+        monitor = nil
+        hasReceivedInitialPath = false
     }
 }
 
-fileprivate extension Reachability {
+private extension Reachability {
 
-    func reachabilityChanged() {
-        guard previousFlags != flags else { return }
-
-        let block = connection != .none ? whenReachable : whenUnreachable
-
-        DispatchQueue.main.async {
-            block?(self)
-            self.notificationCenter.post(name: .reachabilityChanged, object:self)
+    /// Maps a network path to a `Connection`. Any non-cellular route (Wi-Fi, Ethernet, etc.)
+    /// is reported as `.wifi`, matching the previous SystemConfiguration-based behavior.
+    func connection(for path: NWPath) -> Connection {
+        guard path.status == .satisfied else { return .none }
+        if path.usesInterfaceType(.cellular) && !path.usesInterfaceType(.wifi) && !path.usesInterfaceType(.wiredEthernet) {
+            return allowsCellularConnection ? .cellular : .none
         }
-
-        previousFlags = flags
+        return .wifi
     }
 
-    @objc func do_nothing(_ sender: Any?) {
-    }
+    /// Called on the main queue. Posts a notification for the first path and for every change.
+    func update(with path: NWPath) {
+        let newConnection = connection(for: path)
+        guard !hasReceivedInitialPath || newConnection != connection else { return }
 
-    var isOnWWANFlagSet: Bool {
-        #if os(iOS)
-        return flags.contains(.isWWAN)
-        #else
-        return false
-        #endif
-    }
-    var isReachableFlagSet: Bool {
-        return flags.contains(.reachable)
-    }
-    var isConnectionRequiredFlagSet: Bool {
-        return flags.contains(.connectionRequired)
-    }
-    var isInterventionRequiredFlagSet: Bool {
-        return flags.contains(.interventionRequired)
-    }
-    var isConnectionOnTrafficFlagSet: Bool {
-        return flags.contains(.connectionOnTraffic)
-    }
-    var isConnectionOnDemandFlagSet: Bool {
-        return flags.contains(.connectionOnDemand)
-    }
-    var isConnectionOnTrafficOrDemandFlagSet: Bool {
-        return !flags.intersection([.connectionOnTraffic, .connectionOnDemand]).isEmpty
-    }
-    var isTransientConnectionFlagSet: Bool {
-        return flags.contains(.transientConnection)
-    }
-    var isLocalAddressFlagSet: Bool {
-        return flags.contains(.isLocalAddress)
-    }
-    var isDirectFlagSet: Bool {
-        return flags.contains(.isDirect)
-    }
-    var isConnectionRequiredAndTransientFlagSet: Bool {
-        return flags.intersection([.connectionRequired, .transientConnection]) == [.connectionRequired, .transientConnection]
-    }
-
-    var flags: SCNetworkReachabilityFlags {
-        var flags = SCNetworkReachabilityFlags()
-        if SCNetworkReachabilityGetFlags(reachabilityRef, &flags) {
-            return flags
-        } else {
-            return SCNetworkReachabilityFlags()
-        }
+        hasReceivedInitialPath = true
+        connection = newConnection
+        notificationCenter.post(name: .reachabilityChanged, object: self)
     }
 }

@@ -83,7 +83,7 @@
                                     <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" fixedFrame="YES" allowsCharacterPickerTouchBarItem="YES" translatesAutoresizingMaskIntoConstraints="NO" id="BMb-8r-8BH">
                                         <rect key="frame" x="250" y="20" width="344" height="17"/>
                                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                                        <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" title="Copyright © 2011-2016 Mazookie, LLC.  All rights reserved." id="mVn-BF-p3T">
+                                        <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" sendsActionOnEndEditing="YES" title="Copyright © 2011-2027 Mazookie, LLC.  All rights reserved." id="mVn-BF-p3T">
                                             <font key="font" metaFont="smallSystemBold"/>
                                             <color key="textColor" name="disabledControlTextColor" catalog="System" colorSpace="catalog"/>
                                             <color key="backgroundColor" name="controlColor" catalog="System" colorSpace="catalog"/>
@@ -139,9 +139,11 @@
                                     <rect key="frame" x="4" y="5" width="610" height="42"/>
                                     <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                                     <subviews>
-                                        <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="i8b-go-565">
+                                        <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="i8b-go-565">
                                             <rect key="frame" x="470" y="3" width="130" height="32"/>
-                                            <autoresizingMask key="autoresizingMask" flexibleMinX="YES"/>
+                                            <constraints>
+                                                <constraint firstAttribute="width" constant="116" id="hW1-aB-c01"/>
+                                            </constraints>
                                             <buttonCell key="cell" type="push" title="Help" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="T99-KM-Cwh">
                                                 <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                                 <font key="font" metaFont="system"/>
@@ -150,9 +152,11 @@
                                                 <action selector="toggleHelp:" target="Kkt-nr-uPz" id="fWZ-Z4-Y19"/>
                                             </connections>
                                         </button>
-                                        <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="TCk-pt-t6C">
+                                        <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="TCk-pt-t6C">
                                             <rect key="frame" x="14" y="3" width="130" height="32"/>
-                                            <autoresizingMask key="autoresizingMask" flexibleMaxX="YES"/>
+                                            <constraints>
+                                                <constraint firstAttribute="width" constant="116" id="sW1-aB-c02"/>
+                                            </constraints>
                                             <buttonCell key="cell" type="push" title="Source Code" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="bsr-pu-onx">
                                                 <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
                                                 <font key="font" metaFont="system"/>
@@ -162,6 +166,12 @@
                                             </connections>
                                         </button>
                                     </subviews>
+                                    <constraints>
+                                        <constraint firstItem="TCk-pt-t6C" firstAttribute="leading" secondItem="bkr-L2-VpP" secondAttribute="leading" constant="20" id="sL1-aB-c03"/>
+                                        <constraint firstItem="TCk-pt-t6C" firstAttribute="centerY" secondItem="bkr-L2-VpP" secondAttribute="centerY" id="sC1-aB-c04"/>
+                                        <constraint firstAttribute="trailing" secondItem="i8b-go-565" secondAttribute="trailing" constant="16" id="hT1-aB-c05"/>
+                                        <constraint firstItem="i8b-go-565" firstAttribute="centerY" secondItem="bkr-L2-VpP" secondAttribute="centerY" id="hC1-aB-c06"/>
+                                    </constraints>
                                 </view>
                             </box>
                         </subviews>

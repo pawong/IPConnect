@@ -3,7 +3,7 @@
 //  NextEvent
 //
 //  Created by Paul Wong on 2/10/18.
-//  Copyright © 2018 Mazookie, LLC. All rights reserved.
+//  Copyright © 2018-2027 Mazookie, LLC. All rights reserved.
 //
 
 import Cocoa

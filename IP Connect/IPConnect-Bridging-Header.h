@@ -3,7 +3,7 @@
 //  IP Connect
 //
 //  Created by Paul Wong on 3/26/18.
-//  Copyright © 2018 Mazookie, LLC. All rights reserved.
+//  Copyright © 2018-2027 Mazookie, LLC. All rights reserved.
 //
 
 #ifndef IPConnect_Bridging_Header_h
