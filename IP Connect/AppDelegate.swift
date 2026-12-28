@@ -293,6 +293,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, @preconcurrency CLLocationMa
             let locationMenuItem = NSMenuItem(title: "", action: #selector(AppDelegate.openMaps(_:)), keyEquivalent: "")
             locationMenuItem.indentationLevel = 1
             locationMenuItem.image = mapImage
+            // macOS 27 hides menu item images unless an item asks for its image to be shown.
+            if #available(macOS 27.0, *) {
+                locationMenuItem.preferredImageVisibility = .visible
+            }
             menu.addItem(locationMenuItem)
         }
         
