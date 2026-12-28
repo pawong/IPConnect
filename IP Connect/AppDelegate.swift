@@ -78,15 +78,19 @@ class AppDelegate: NSObject, NSApplicationDelegate, @preconcurrency CLLocationMa
         locationManager = CLLocationManager()
         locationManager.delegate = self
         locationManager.desiredAccuracy = kCLLocationAccuracyBest
-        // not needed for MacOS
-        //if #available(OSX 10.15, *) {
-        //    locationManager.requestAlwaysAuthorization()
-        //} else {
-        //    // Fallback on earlier versions
-        //}
-        if CLLocationManager.locationServicesEnabled() {
-            locationManager.startUpdatingLocation()
-            //locationManager.requestLocation() // 10.14 or newer
+        // Prompts the user the first time; updates begin once permission is granted.
+        locationManager.requestWhenInUseAuthorization()
+        locationManager.startUpdatingLocation()
+    }
+
+    func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        switch manager.authorizationStatus {
+        case .authorizedAlways:
+            manager.startUpdatingLocation()
+        case .denied, .restricted:
+            print("Location access is not allowed.")
+        default:
+            break
         }
     }
     
@@ -385,7 +389,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, @preconcurrency CLLocationMa
             mapRegion.center = current_location
             mapRegion.span.latitudeDelta = mapRegionSpan
             mapRegion.span.longitudeDelta = mapRegionSpan
-            mapView.setRegion(mapRegion, animated: true)
+            mapView.setRegion(mapRegion, animated: false)
 
             // Create a map annotation
             let annotation = MKPointAnnotation()
@@ -395,7 +399,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, @preconcurrency CLLocationMa
             mapView.addAnnotation(annotation)
 
             let options = MKMapSnapshotter.Options()
-            options.region = mapView.region;
+            options.region = mapRegion
             options.size = mapView.frame.size;
             let mapSnapshotter = MKMapSnapshotter(options: options)
 
