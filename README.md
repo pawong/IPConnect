@@ -43,7 +43,7 @@ You can enable `Location Services` via the commandline to map your current locat
 
 **Do you like it?**  Support the project by starring the repository or [tweet] about it.
 
-## Thanks for looking! If you like what you see [!["Buy Me A Coffee"](https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png)](https://www.buymeacoffee.com/pawong)
+## Thanks for looking! If you like what you see <a href="https://www.buymeacoffee.com/pwong"><img src="https://cdn.buymeacoffee.com/buttons/default-orange.png" alt="Buy Me A Coffee" height="37"></a>
 
 **IP Connect** © 2022, Mazookie, LLC. Released under the [MIT License](LICENSE).
 
