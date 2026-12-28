@@ -9,7 +9,41 @@ Shows the internet status, external and internal IP address in your Mac menu bar
 ## Screenshots
 ![](Screenshot1.png)
 
+## Installation
+
+1. Download `IPConnect.zip` from [Versions](#versions) and double click it to unzip.
+2. Drag `IP Connect.app` to your `Applications` folder.
+3. Open the app.
+
+### If macOS blocks the app
+
+IP Connect is not notarized by Apple, so macOS blocks it the first time you open it. Only bypass this if you downloaded the app from this repository.
+
+1. Open `IP Connect`. When the warning appears, click `Done` (not `Move to Trash`).
+2. Open `System Settings > Privacy & Security`.
+3. Scroll down to `Security` and click `Open Anyway` next to the message about IP Connect. The button is available for about an hour after step 1.
+4. Click `Open Anyway` again and enter your password if asked.
+
+You only need to do this once. IP Connect then appears in the menu bar.
+
+Alternatively, remove the quarantine flag in a terminal and then open the app:
+```bash
+xattr -dr com.apple.quarantine "/Applications/IP Connect.app"
+open "/Applications/IP Connect.app"
+```
+
 ## Versions
+>[2.0.0](builds/IPConnect_v2.0.0/IPConnect.zip)
+>    Changes:
+>    - Requires macOS 15 or later on Apple Silicon
+>    - Updated networking and notifications to current macOS APIs
+>    - Public IP lookup no longer blocks the app
+>    - Opens the Network pane in System Settings
+>    - Rejects invalid IP addresses
+>    - About box and help fixes
+>
+>    This build is not notarized, see [Installation](#installation).
+
 >[1.0.9](builds/IPConnect_v1.0.9/IPConnect.zip)
 >    Changes:
 >    - Ventura bug fixes
